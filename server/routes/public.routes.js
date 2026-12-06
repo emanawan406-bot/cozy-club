@@ -1,0 +1,22 @@
+import { Router } from 'express';
+import { asyncHandler as h } from '../utils/asyncHandler.js';
+import { validate } from '../middleware/validate.js';
+import { inquiryLimiter } from '../middleware/rateLimit.js';
+import { inquirySchema } from '../validators/schemas.js';
+import * as P from '../controllers/product.controller.js';
+import * as C from '../controllers/content.controller.js';
+import * as I from '../controllers/inquiry.controller.js';
+
+const r = Router();
+r.get('/products', h(P.publicList));
+r.get('/products/filters', h(P.publicFilters));
+r.get('/products/best-sellers', h(P.publicBestSellers));
+r.get('/products/:slug', h(P.publicOne));
+r.get('/categories', h(C.publicCategories));
+r.get('/categories/:slug', h(C.publicCategory));
+r.get('/banners', h(C.publicBanners));
+r.get('/reviews', h(C.publicReviews));
+r.get('/settings/public', h(C.publicSettingsHandler));
+r.post('/orders/inquiries', inquiryLimiter, validate(inquirySchema), h(I.publicCreate));
+r.post('/orders/inquiries/:reference/whatsapp-opened', inquiryLimiter, h(I.markOpened));
+export default r;
